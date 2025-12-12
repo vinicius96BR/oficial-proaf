@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1" />
+  <title>PROAAF — Totem </title>
+
+  <!-- FONTES EDUCACIONAIS -->
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* Reset básico */
+    *{box-sizing:border-box;margin:0;padding:0}
+    
+    /* Fonte Principal Atualizada */
+    html,body{
+      height:100%;
+      background:#f6fbff;
+      font-family:'Nunito', sans-serif;
+      color:#0b2b4a;
+      font-size:20px;
+    }
+
+    /* Canvas fix para totens em 1920x1080 */
+    .stage{
+      width:1920px;height:1080px;margin:0 auto;overflow:hidden;position:relative;background:linear-gradient(#eaf4ff,#d9eefc);
+      box-shadow:0 8px 30px rgba(7,20,40,0.12);border-radius:6px;
+    }
+
+    /* Cabeçalho */
+    .logo-group{display:flex;justify-content:center;align-items:center;gap:40px}
+    .logo{height:150px;width:auto}
+    header{
+      height:240px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:20px 0;
+      background:#0b3a61;
+    }
+    .logo-group img{
+      filter:brightness(1.1);
+    }
+
+    /* Marca */
+    .brand{display:flex;gap:30px;align-items:center}
+    .brand img{height:100px;width:auto}
+    .brand .titles{display:flex;flex-direction:column}
+
+    /* Títulos */
+    .brand .titles h1{
+      font-size:48px;
+      font-family:'Poppins', sans-serif;
+      font-weight:700;
+      color:#ffffff;
+      letter-spacing:0.5px;
+    }
+    .brand .titles p{
+      font-family:'Nunito', sans-serif;
+      color:#d9ebff;
+      font-weight:600;
+      font-size:22px;
+    }
+
+    /* Cards */
+    main{padding:10px 60px 30px}
+    .cards-wrap{display:flex;gap:38px;height:480px;align-items:flex-start;justify-content:center}
+    .card{background:#fff;width:560px;border-radius:14px;overflow:hidden;box-shadow:0 8px 20px rgba(4,32,64,0.08);display:flex;flex-direction:column}
+    .card .media{height:260px;background:#dfeffb;display:flex;align-items:center;justify-content:center}
+    .card video, .card img{width:100%;height:100%;object-fit:cover;display:block}
+
+    .card .body{
+      padding:26px;
+      background:#15385f;
+      color:#fff;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      font-family:'Nunito', sans-serif;
+    }
+
+    .card h3{
+      font-size:38px;
+      font-family:'Poppins', sans-serif;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+
+    .card p{
+      font-size:20px;
+      line-height:1.5;
+      opacity:0.95;
+      font-family:'Nunito', sans-serif;
+    }
+
+    .card .actions{display:flex;justify-content:center;margin-top:18px}
+
+    /* Botões */
+    .btn{
+      background:#4fa7e9;
+      border-radius:12px;
+      padding:14px 36px;
+      border:none;
+      font-weight:600;
+      font-family:'Poppins', sans-serif;
+      cursor:pointer;
+      box-shadow:0 6px 12px rgba(8,45,83,0.12);
+      font-size:20px;
+      transition:transform .25s ease, box-shadow .25s ease;
+    }
+    .btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 10px 22px rgba(5,60,120,0.25);
+    }
+    .btn:active{
+      transform:translateY(1px);
+    }
+
+    /* Galeria */
+    .gallery-area{margin-top:36px;padding:30px 120px;background:transparent}
+    .gallery-title{
+      text-align:center;
+      font-size:40px;
+      color:#0b3a61;
+      margin-bottom:18px;
+      font-weight:700;
+      font-family:'Poppins', sans-serif;
+    }
+
+    .carousel{
+      height:200px;background:rgba(255,255,255,0.9);border-radius:12px;padding:18px;display:flex;align-items:center;overflow:hidden;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)
+    }
+    .carousel-track{display:flex;gap:22px;align-items:center;transform:translateX(0);will-change:transform}
+    .carousel-item{flex:0 0 auto;width:320px;height:180px;border-radius:10px;overflow:hidden;background:#eee;box-shadow:0 6px 14px rgba(5,30,60,0.06)}
+    .carousel-item img{width:100%;height:100%;object-fit:cover}
+
+    /* Lightbox */
+    .lightbox{position:fixed;inset:0;background:rgba(3,10,25,0.75);display:none;align-items:center;justify-content:center;z-index:60}
+    .lightbox img{max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,0.6)}
+
+    /* Modal */
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(3,10,25,0.6);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:70;
+      opacity:0;
+      transition:opacity .35s ease;
+    }
+    .modal.active{
+      display:flex;
+      opacity:1;
+    }
+
+    /* AQUI É A SUA CORREÇÃO */
+    .card-modal{
+      width:1000px;
+      max-width:95%;
+      background:#fff;
+      border-radius:10px;
+      padding:28px;
+      box-shadow:0 24px 80px rgba(6,24,48,0.45);
+      transform:scale(0.85);
+      opacity:0;
+      transition:transform .35s ease, opacity .35s ease;
+      font-family:'Nunito', sans-serif;
+
+      /* TAMANHO ORIGINAL RESTAURADO */
+      font-size:18px;
+      line-height:1.4;
+    }
+
+    .modal.active .card-modal{
+      transform:scale(1);
+      opacity:1;
+    }
+
+    .modal .close{
+      position:absolute;
+      top:24px;
+      right:36px;
+      background:#fff;
+      border-radius:50%;
+      padding:8px 12px;
+      cursor:pointer;
+      font-weight:700;
+      opacity:0;
+      transition:opacity .2s ease .2s;
+      font-family:'Poppins', sans-serif;
+    }
+    .modal.active .close{
+      opacity:1;
+    }
+
+    @media (max-width:1600px){
+      .stage{transform:scale(0.8);transform-origin:top center}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stage" role="application" aria-label="Totem PROAAF 1920 por 1080">
+
+    <header>
+      <div class="logo-group">
+        <img src="assets/logo-prefeitura.png" alt="Logo Prefeitura" class="logo" />
+        <img src="assets/logo-secretaria.png" alt="Logo Secretaria" class="logo" />
+      </div>
+    </header>
+
+    <main>
+      <div class="cards-wrap">
+
+        <article class="card" id="card-1">
+          <div class="media">
+            <video muted autoplay loop playsinline src="assets/video-proaaf.mp4"></video>
+          </div>
+          <div class="body">
+            <div>
+              <h3>Conheça o PROAAF</h3>
+              <p>Um programa voltado ao desenvolvimento integral e ao fortalecimento da aprendizagem.</p>
+            </div>
+            <div class="actions"><button class="btn" data-modal="modal-1">SAIBA MAIS</button></div>
+          </div>
+        </article>
+
+        <article class="card" id="card-2">
+          <div class="media">
+            <video muted autoplay loop playsinline src="assets/video-atividades.mp4"></video>
+          </div>
+          <div class="body">
+            <div>
+              <h3>Atividades Ofertadas</h3>
+              <p>Reforço, esporte, cultura e inclusão para todos os estudantes.</p>
+            </div>
+            <div class="actions"><button class="btn" data-modal="modal-2">SAIBA MAIS</button></div>
+          </div>
+        </article>
+
+        <article class="card" id="card-3">
+          <div class="media">
+            <video muted autoplay loop playsinline src="assets/video-inclusao.mp4"></video>
+          </div>
+          <div class="body">
+            <div>
+              <h3>Inclusão e Desenvolvimento</h3>
+              <p>Compromisso com equidade, acolhimento e apoio aos estudantes.</p>
+            </div>
+            <div class="actions"><button class="btn" data-modal="modal-3">SAIBA MAIS</button></div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Galeria -->
+      <section class="gallery-area" aria-label="Galeria">
+        <h2 class="gallery-title">Educar para Crescer!</h2>
+        <div class="carousel" id="carousel">
+          <div class="carousel-track" id="track">
+            <div class="carousel-item"><img src="assets/gallery-1.jpg" alt="Galeria 1"></div>
+            <div class="carousel-item"><img src="assets/gallery-2.jpg" alt="Galeria 2"></div>
+            <div class="carousel-item"><img src="assets/gallery-3.jpg" alt="Galeria 3"></div>
+            <div class="carousel-item"><img src="assets/gallery-4.jpg" alt="Galeria 4"></div>
+            <div class="carousel-item"><img src="assets/gallery-5.jpg" alt="Galeria 5"></div>
+            <div class="carousel-item"><img src="assets/gallery-6.jpg" alt="Galeria 6"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      Prefeitura Municipal de Anapu — Secretaria de Educação • Organizar para crescer.
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-hidden="true">
+      <img src="" alt="Imagem ampliada" id="lightbox-img">
+    </div>
+
+    <!-- Modais Saiba Mais -->
+    <div class="modal" id="modal-1">
+      <div class="card-modal">
+        <h2>Conheça o PROAAF</h2>
+        <p></strong> O PROAAF é uma iniciativa estruturante da Secretaria Municipal de Educação de Anapu, alinhada às diretrizes do governo Organizar para Crescer, que tem como prioridade fortalecer a qualidade do ensino e ampliar as oportunidades para cada estudante da rede pública. O programa foi concebido para promover o desenvolvimento integral de crianças e adolescentes, com ações que unem reforço pedagógico, práticas esportivas, estímulo cultural e formação cidadã.
+
+Sua missão é assegurar que todos os estudantes tenham acesso a um processo educativo inclusivo, equitativo e capaz de elevar o desempenho escolar, especialmente nas aprendizagens essenciais. O PROAAF surge como um projeto de impacto social, pensado para transformar vidas, fortalecer talentos locais e consolidar um modelo de educação pública que seja referência na região. Por meio do compromisso e da organização da gestão municipal, o programa se tornou um marco na política educacional de Anapu.</p>
+        <div style="margin-top:18px;text-align:right"><button class="btn close-modal">FECHAR</button></div>
+      </div>
+      <button class="close" aria-label="Fechar">×</button>
+    </div>
+
+    <div class="modal" id="modal-2">
+      <div class="card-modal">
+        <h2>Atividades Ofertadas</h2>
+        <p>Sob a coordenação da Secretaria de Educação de Anapu, o PROAAF disponibiliza um conjunto robusto de atividades pedagógicas, esportivas e culturais, desenvolvidas com metodologias inovadoras e profissionais qualificados. As ações são planejadas para atender às demandas reais da rede de ensino, garantindo que alunos em diferentes fases do aprendizado tenham apoio completo para superar lacunas educacionais e desenvolver novas competências.
+
+Entre as principais atividades estão: reforço estruturado em Língua Portuguesa e Matemática; práticas esportivas orientadas para o desenvolvimento físico e disciplina; oficinas culturais que valorizam a identidade local; atividades socioemocionais que fortalecem vínculos e promovem convivência saudável. Cada atividade é construída para promover resultados consistentes e reforçar o compromisso da gestão Organizar para Crescer, que investe em ações integradas para elevar o desempenho educacional e promover oportunidades iguais para todos.</p>
+        <div style="margin-top:18px;text-align:right"><button class="btn close-modal">FECHAR</button></div>
+      </div>
+      <button class="close" aria-label="Fechar">×</button>
+    </div>
+
+    <div class="modal" id="modal-3">
+      <div class="card-modal">
+        <h2>Inclusão e Desenvolvimento</h2>
+        <p>A inclusão é um dos pilares fundamentais do PROAAF e da Secretaria Municipal de Educação de Anapu. O programa foi estruturado para atender todos os estudantes, reconhecendo suas singularidades e oferecendo suporte especializado sempre que necessário. Isso inclui atenção especial a crianças e adolescentes com TEA e outras necessidades específicas, garantindo um ambiente seguro, acolhedor e preparado para promover o desenvolvimento integral.
+
+A gestão Organizar para Crescer entende que uma educação de qualidade só é possível quando todos têm acesso às mesmas oportunidades. Por isso, o PROAAF trabalha para fortalecer o desenvolvimento físico, cognitivo, social e emocional dos educandos, integrando família, escola e comunidade em uma rede colaborativa. Esse compromisso reafirma o papel transformador da educação pública de Anapu, que avança com responsabilidade, transparência e investimentos contínuos para construir um futuro melhor para seus estudantes.</p>
+        <div style="margin-top:18px;text-align:right"><button class="btn close-modal">FECHAR</button></div>
+      </div>
+      <button class="close" aria-label="Fechar">×</button>
+    </div>
+
+  </div>
+
+  <!-- SCRIPT ATUALIZADO -->
+  <script>
+    /* Modais */
+    document.querySelectorAll('.btn[data-modal]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const id = btn.getAttribute('data-modal');
+        const modal = document.getElementById(id);
+        modal.style.display = 'flex';
+        requestAnimationFrame(()=> modal.classList.add('active'));
+      });
+    });
+
+    document.querySelectorAll('.close, .close-modal').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        document.querySelectorAll('.modal.active').forEach(modal=>{
+          modal.classList.remove('active');
+          setTimeout(()=> modal.style.display='none', 350);
+        });
+        document.getElementById('lightbox').style.display='none';
+      });
+    });
+
+    /* Lightbox */
+    document.querySelectorAll('.carousel-item img').forEach(img=>{
+      img.style.cursor='pointer';
+      img.addEventListener('click',e=>{
+        const LB = document.getElementById('lightbox');
+        const LBIMG = document.getElementById('lightbox-img');
+        LBIMG.src = e.currentTarget.src;
+        LB.style.display = 'flex';
+      });
+    });
+
+    document.getElementById('lightbox').addEventListener('click',e=>{
+      if(e.target.id === 'lightbox') document.getElementById('lightbox').style.display='none';
+    });
+
+    /* Auto-scroll */
+    (function(){
+      const track = document.getElementById('track');
+      let pos = 0; 
+      const speed = 0.6;
+      track.innerHTML += track.innerHTML;
+      function frame(){
+        pos -= speed;
+        if(Math.abs(pos) >= track.scrollWidth/2) pos = 0;
+        track.style.transform = `translateX(${pos}px)`;
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+
+</body>
+</html>
